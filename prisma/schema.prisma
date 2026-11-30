@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model WhatsappSettings {
+  id                     String   @id @default(cuid())
+  shop                   String   @unique
+  enabled                Boolean  @default(true)
+  phoneNumber            String   @default("")
+  orderConfirmedTemplate String   @default("Assalam-o-Alaikum {{customer_name}}! Your order {{order_name}} at {{shop_name}} is confirmed. Total: {{total_price}}. We will message you again when it ships. Thank you!")
+  shippedTemplate        String   @default("Good news {{customer_name}}! Your order {{order_name}} from {{shop_name}} has shipped. Tracking: {{tracking_url}}")
+  abandonedCartTemplate  String   @default("Hi {{customer_name}}, you left something in your cart at {{shop_name}}. Complete your order here: {{checkout_url}} — need help? Just reply to this message.")
+  chatButtonEnabled      Boolean  @default(true)
+  chatButtonText         String   @default("Chat with us on WhatsApp")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model WhatsappMessageLog {
+  id        String   @id @default(cuid())
+  shop      String
+  topic     String
+  recipient String   @default("")
+  message   String
+  waMeUrl   String   @default("")
+  // prepared = built + logged only (no provider token configured)
+  // sent     = handed to the WhatsApp Cloud API and it accepted the request
+  // failed   = provider rejected / network error
+  // skipped  = no recipient phone, or settings disabled
+  status    String
+  createdAt DateTime @default(now())
+
+  @@index([shop, createdAt])
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}

@@ -1,0 +1,5 @@
+api_version = "2024-10"
+
+name = "whatsapp-chat-button"
+handle = "whatsapp-chat-button"
+type = "theme"

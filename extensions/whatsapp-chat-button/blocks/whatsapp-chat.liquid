@@ -1,0 +1,96 @@
+{% comment %}
+  WhatsApp chat button — app embed block.
+  Enable in Theme editor -> App embeds -> "WhatsApp chat button".
+
+  Number source, in order:
+  1. The block setting below (set by the merchant in the theme editor).
+  2. Shop metafield whatsapp_order_updates.phone_number, written by the
+     app's Settings page when the merchant saves their number.
+  Button text likewise falls back to whatsapp_order_updates.chat_button_text.
+{% endcomment %}
+
+{% assign wa_number = block.settings.whatsapp_number | default: shop.metafields.whatsapp_order_updates.phone_number.value %}
+{% assign wa_text = block.settings.button_text | default: shop.metafields.whatsapp_order_updates.chat_button_text.value | default: 'Chat with us on WhatsApp' %}
+{% assign wa_prefill = block.settings.prefilled_text | default: 'Assalam-o-Alaikum! I have a question about your store.' %}
+
+{% if wa_number != blank %}
+  <a
+    class="wa-chat-button"
+    href="https://wa.me/{{ wa_number | remove: '+' | remove: ' ' | remove: '-' }}?text={{ wa_prefill | url_encode }}"
+    target="_blank"
+    rel="noopener"
+    aria-label="{{ wa_text | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    <svg class="wa-chat-button__icon" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.7 28l6.3-1.6c1.5.8 3.2 1.2 5 1.2 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.6c-1.6 0-3.1-.4-4.5-1.2l-.3-.2-3.3.9.9-3.2-.2-.3a9.7 9.7 0 0 1-1.5-5.2C7.1 9.9 11.1 5.9 16 5.9S24.9 9.9 24.9 14.7 20.9 24.6 16 24.6zm5.3-7.2c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.1-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.5-.9-.8-1.5-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/>
+    </svg>
+    <span class="wa-chat-button__label">{{ wa_text | escape }}</span>
+  </a>
+
+  <style>
+    .wa-chat-button {
+      position: fixed;
+      {% if block.settings.position == 'bottom-left' %}
+        left: 18px;
+      {% else %}
+        right: 18px;
+      {% endif %}
+      bottom: 18px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #25d366;
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .wa-chat-button:hover { background: #1eb856; color: #ffffff; }
+    .wa-chat-button__icon { flex: 0 0 auto; }
+    @media (max-width: 749px) {
+      .wa-chat-button__label { display: none; }
+      .wa-chat-button { padding: 14px; }
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "WhatsApp chat button",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "whatsapp_number",
+      "label": "WhatsApp number (international, digits only)",
+      "info": "Leave blank to use the number saved in the app's Settings page, e.g. 923001234567."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Chat with us on WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "prefilled_text",
+      "label": "Prefilled customer message",
+      "default": "Assalam-o-Alaikum! I have a question about your store."
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "bottom-right", "label": "Bottom right" },
+        { "value": "bottom-left", "label": "Bottom left" }
+      ],
+      "default": "bottom-right"
+    }
+  ]
+}
+{% endschema %}

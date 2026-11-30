@@ -1,0 +1,56 @@
+# This file stores configurations for your Shopify app.
+# Link it to your own app with: npx @shopify/cli@latest app config link
+# (requires a free Shopify Partner account — see README.md)
+
+name = "WhatsApp Order Updates & Chat"
+client_id = "e56b2d50a6cb91f3200076ac0dc6b23d"
+
+[build]
+automatically_update_urls_on_dev = true
+
+[access_scopes]
+# read_orders / read_customers: order + customer phone for update messages
+# read_products: product context for messages
+# write_metafields: store the merchant WhatsApp number as a shop metafield
+#   (whatsapp_order_updates.phone_number) for the theme chat-button extension
+scopes = "read_orders,read_customers,write_metafields,read_products"
+
+[webhooks]
+api_version = "2024-10"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  [[webhooks.subscriptions]]
+  topics = ["app/scopes_update"]
+  uri = "/webhooks/app/scopes_update"
+
+  # Handled by: app/routes/webhooks.orders.create.tsx
+  [[webhooks.subscriptions]]
+  topics = ["orders/create"]
+  uri = "/webhooks/orders/create"
+
+  # Handled by: app/routes/webhooks.fulfillments.create.tsx
+  [[webhooks.subscriptions]]
+  topics = ["fulfillments/create"]
+  uri = "/webhooks/fulfillments/create"
+
+  # Handled by: app/routes/webhooks.checkouts.create.tsx
+  # NOTE: checkouts/create fires at checkout creation, not abandonment.
+  # Production should delay the send and check non-conversion first (README).
+  [[webhooks.subscriptions]]
+  topics = ["checkouts/create"]
+  uri = "/webhooks/checkouts/create"
+
+  # Mandatory compliance topics for public (App Store) apps.
+  # TODO before App Store submission: implement these three handlers.
+  # [[webhooks.subscriptions]]
+  # uri = "/webhooks/customers/data_request"
+  # compliance_topics = ["customers/data_request"]
+  # [[webhooks.subscriptions]]
+  # uri = "/webhooks/customers/redact"
+  # compliance_topics = ["customers/redact"]
+  # [[webhooks.subscriptions]]
+  # uri = "/webhooks/shop/redact"
+  # compliance_topics = ["shop/redact"]

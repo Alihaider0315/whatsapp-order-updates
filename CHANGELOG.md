@@ -1,3 +1,11 @@
+# WhatsApp Order Updates & Chat
+
+## Unreleased
+
+- Retry button on failed messages in Recent messages: re-sends the exact
+  stored message (same topic, recipient and text) and logs the new attempt
+  as its own entry.
+
 # @shopify/shopify-app-template-remix
 
 ## 2025.12.11

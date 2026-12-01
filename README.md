@@ -28,7 +28,9 @@ WhatsApp within minutes.
   - `fulfillments/create` → shipping message
   - `checkouts/create` → abandoned-cart recovery message (see limits below)
   - Every attempt is logged in `WhatsappMessageLog` and shown on the app
-    home page, including its wa.me link
+    home page, including its wa.me link. A message whose Cloud API send
+    failed shows a **Retry** button that re-sends the exact stored message;
+    the new attempt is logged as its own entry.
 - **No paid provider required.** Two delivery modes, chosen by environment:
   1. *Default (free, manual):* no token set → the message is rendered, a
      `https://wa.me/<customer>?text=...` link is built and logged as

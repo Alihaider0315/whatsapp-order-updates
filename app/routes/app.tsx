@@ -25,6 +25,7 @@ export default function App() {
           Home
         </Link>
         <Link to="/app/whatsapp-settings">WhatsApp settings</Link>
+        <Link to="/app/orders">Orders & COD calls</Link>
         <Link to="/app/additional">Additional page</Link>
       </NavMenu>
       <Outlet />

@@ -41,6 +41,19 @@ WhatsApp within minutes.
      to Meta's WhatsApp Cloud API. A Twilio sender can be added later
      behind `sendWhatsappMessage()` in `app/whatsapp.server.ts` (env-based)
      without touching the rest of the app.
+- **COD call fallback** (`/app/orders`, nav: “Orders & COD calls”):
+  recent orders from the Admin API with payment/financial status; orders
+  paid by Cash on Delivery (detected from `paymentGatewayNames`) and
+  orders whose customer number has no WhatsApp message logged yet get a
+  **Call customer** click-to-call (`tel:`) action plus a **Log call
+  attempt** form (outcome: Attempted / Reached / No answer / Confirmed /
+  Cancelled, plus a free-text note), stored per shop in the `CallLog`
+  model and editable from the call-log list on the same page. The
+  merchant's own calling number is the **Business caller number** setting
+  on the Settings page. The app does **not** place calls itself — the
+  `tel:` link opens the merchant's phone/softphone; in-app VoIP would
+  need the merchant's own voice-provider account (Dial/Twilio-style) and
+  is a future step.
 - **Theme app extension** (`extensions/whatsapp-chat-button`): an app embed
   block rendering a floating WhatsApp button linking to
   `https://wa.me/<merchant number>?text=<prefilled>`. The number comes from
@@ -86,6 +99,13 @@ Manager (free Cloud API tier).
   should look up the order via the Admin API with an offline session.
 - SQLite via Prisma is the template default — move to Postgres before
   production hosting.
+- COD call fallback is click-to-call only: the app cannot see who
+  replied on WhatsApp (wa.me / free-form Cloud API messages carry no
+  reply tracking), so “no WhatsApp message logged” means *this app* has
+  not messaged that number — the merchant decides who actually needs a
+  call. COD detection is a name match on the order's payment gateway
+  names (“COD” / “Cash on Delivery”), so a manual gateway renamed to
+  something else will not be flagged.
 
 ## App Store next steps
 

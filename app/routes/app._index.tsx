@@ -145,6 +145,21 @@ export default function Index() {
             <Card>
               <BlockStack gap="300">
                 <Text as="h2" variant="headingMd">
+                  COD call fallback
+                </Text>
+                <Text as="p" variant="bodyMd">
+                  Cash-on-delivery customer not replying on WhatsApp? Open
+                  the orders list, tap to call them from your own phone or
+                  softphone before the parcel ships, and log the outcome —
+                  fewer failed deliveries, no second tool needed.
+                </Text>
+                <Button url="/app/orders">Open Orders & COD calls</Button>
+              </BlockStack>
+            </Card>
+
+            <Card>
+              <BlockStack gap="300">
+                <Text as="h2" variant="headingMd">
                   Recent messages
                 </Text>
                 {data.recentMessages.length === 0 ? (

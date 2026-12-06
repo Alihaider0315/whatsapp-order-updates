@@ -23,8 +23,30 @@ model WhatsappSettings {
   abandonedCartTemplate  String   @default("Hi {{customer_name}}, you left something in your cart at {{shop_name}}. Complete your order here: {{checkout_url}} — need help? Just reply to this message.")
   chatButtonEnabled      Boolean  @default(true)
   chatButtonText         String   @default("Chat with us on WhatsApp")
+  // The number the merchant calls customers FROM (their own mobile,
+  // landline or a virtual number from a voice provider). The app never
+  // places calls itself — see CallLog / the Orders & COD calls page.
+  callerNumber           String   @default("")
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
+}
+
+model CallLog {
+  id        String   @id @default(cuid())
+  shop      String
+  orderId   String
+  orderName String   @default("")
+  phone     String
+  // attempted = merchant logged a call attempt (click-to-call via tel:)
+  // reached / no_answer / confirmed / cancelled = outcome the merchant
+  // recorded after the call
+  outcome   String   @default("attempted")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([shop, createdAt])
+  @@index([shop, orderId])
 }
 
 model WhatsappMessageLog {

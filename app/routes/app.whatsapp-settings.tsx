@@ -36,6 +36,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       settings?.abandonedCartTemplate ?? DEFAULT_TEMPLATES.abandonedCartTemplate,
     chatButtonEnabled: settings?.chatButtonEnabled ?? true,
     chatButtonText: settings?.chatButtonText ?? "Chat with us on WhatsApp",
+    callerNumber: settings?.callerNumber ?? "",
     saved: new URL(request.url).searchParams.get("saved") === "1",
   };
 };
@@ -54,6 +55,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     abandonedCartTemplate: str("abandonedCartTemplate"),
     chatButtonEnabled: bool("chatButtonEnabled"),
     chatButtonText: str("chatButtonText") || "Chat with us on WhatsApp",
+    callerNumber: normalizePhone(str("callerNumber")),
   };
 
   await db.whatsappSettings.upsert({
@@ -119,6 +121,7 @@ export default function WhatsappSettingsPage() {
   const [abandoned, setAbandoned] = useState(initial.abandonedCartTemplate);
   const [chatEnabled, setChatEnabled] = useState(initial.chatButtonEnabled);
   const [chatText, setChatText] = useState(initial.chatButtonText);
+  const [callerNumber, setCallerNumber] = useState(initial.callerNumber);
 
   return (
     <Page>
@@ -188,6 +191,28 @@ export default function WhatsappSettingsPage() {
                       onChange={setAbandoned}
                       multiline={3}
                       autoComplete="off"
+                    />
+                  </BlockStack>
+                </Card>
+
+                <Card>
+                  <BlockStack gap="400">
+                    <Text as="h2" variant="headingMd">
+                      Business caller number (COD call fallback)
+                    </Text>
+                    <Text as="p" variant="bodyMd">
+                      When a cash-on-delivery customer does not reply on
+                      WhatsApp, a quick call before the parcel ships saves
+                      the delivery. On the “Orders &amp; COD calls” page you
+                      can tap to call the customer and log the outcome.
+                    </Text>
+                    <TextField
+                      label="Business caller number"
+                      name="callerNumber"
+                      value={callerNumber}
+                      onChange={setCallerNumber}
+                      autoComplete="tel"
+                      helpText="The number YOU call customers from — your mobile, landline, or a virtual number from a voice provider (e.g. Dial or Twilio). Honest note: this app does not place calls itself. “Call customer” opens your phone or softphone dialer with the customer's number, and the attempt is logged in the app. Calling from inside the app would need your own voice-provider account — a future step."
                     />
                   </BlockStack>
                 </Card>

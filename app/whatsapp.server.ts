@@ -35,6 +35,19 @@ export function normalizePhone(raw: string | null | undefined): string {
   return (raw ?? "").replace(/\D/g, "");
 }
 
+/**
+ * Cash-on-delivery detection from an order's payment gateway names.
+ * Shopify reports manual payment methods by their merchant-given name,
+ * which for COD is almost always "Cash on Delivery (COD)" or similar.
+ */
+export function isCodOrder(
+  paymentGatewayNames: string[] | null | undefined,
+): boolean {
+  return (paymentGatewayNames ?? []).some((name) =>
+    /cod|cash on delivery/i.test(name),
+  );
+}
+
 export function renderTemplate(
   template: string,
   vars: Record<string, string | number | null | undefined>,
